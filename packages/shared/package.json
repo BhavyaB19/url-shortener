@@ -1,0 +1,16 @@
+{
+  "name": "@url-shortener/shared",
+  "version": "1.0.0",
+  "description": "Shared types, schemas, and constants",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint src/",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

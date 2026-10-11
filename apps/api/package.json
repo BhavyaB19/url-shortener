@@ -1,0 +1,17 @@
+{
+  "name": "@url-shortener/api",
+  "version": "1.0.0",
+  "description": "URL Shortener API server",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "lint": "eslint src/",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "@url-shortener/shared": "*"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
