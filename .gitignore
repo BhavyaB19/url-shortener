@@ -3,3 +3,12 @@ dist
 .env
 *.log
 .prisma
+notes
+
+# AI tool directories
+.claude
+.agents
+.gemini
+.codex
+.cursor
+.windsurf
