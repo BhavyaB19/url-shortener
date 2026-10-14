@@ -4,7 +4,14 @@ import { customAlphabet } from "nanoid";
 const base58Alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 const generateShortCode = customAlphabet(base58Alphabet, 7);
 
-export const createShortUrl = async (originalUrl: string) : Promise<{shortCode: string, originalUrl: string, createdAt: Date}> => {
+interface CreateUrlOptions {
+  originalUrl: string;
+  userId?: string;
+}
+
+
+export const createShortUrl = async (options: CreateUrlOptions): Promise<{shortCode: string, originalUrl: string, createdAt: Date}> => {
+    const { originalUrl, userId } = options;
 
     for(let i = 0; i < 3; i++) {
         const shortCode = generateShortCode();
@@ -16,6 +23,7 @@ export const createShortUrl = async (originalUrl: string) : Promise<{shortCode: 
                 data: {
                     shortCode,
                     originalURL: originalUrl,
+                    userId: userId ?? null,
                     createdAt: new Date(),
                     updatedAt: new Date()
                 }

@@ -5,7 +5,7 @@ import { Request, Response } from "express";
 
 export const createUrlController = async (req: Request, res: Response) => {
     const { originalUrl } = createUrlSchema.parse(req.body);
-    const result = await createShortUrl(originalUrl);
+    const result = await createShortUrl({originalUrl, userId: req.user?.userId});
     const baseUrl = (process.env.BASE_URL || 'http://localhost:3001').replace(/\/+$/, '');
     const shortUrl = `${baseUrl}/${result.shortCode}`;
     return res.status(201).json({

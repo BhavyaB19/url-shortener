@@ -1,23 +1,27 @@
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
+import cookieParser from "cookie-parser";
 import { pinoHttp } from "pino-http";
 import { logger } from "./lib/logger.js";
 import urlRoutes from "./routes/url.routes.js";
 import redirectRoutes from "./routes/redirect.routes.js";
 import healthRoutes from "./routes/health.routes.js";
+import authRoutes from "./routes/auth.routes.js";
 import { errorHandler, notFoundHandler } from "./middlewares/error.middleware.js";
 
 export const createApp = () => {
   const app = express();
 
   app.use(helmet());
-  app.use(cors({ origin: process.env.CORS_ORIGIN }));
+  app.use(cors({ origin: process.env.CORS_ORIGIN, credentials: true }));
   app.use(pinoHttp({ logger }));
   app.use(express.json({ limit: "1mb" }));
+  app.use(cookieParser(process.env.COOKIE_SECRET));
 
   // Routes
   app.use("/api/health", healthRoutes);
+  app.use("/api/auth", authRoutes);
   app.use("/api/urls", urlRoutes);
   app.use("/", redirectRoutes);
 
