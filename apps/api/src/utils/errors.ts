@@ -69,5 +69,4 @@ export const unauthorizedError = (message: string = "Unauthorized") => new Unaut
 export const forbiddenError = (message: string = "Forbidden") => new ForbiddenError(message);
 export const goneError = (message: string = "Resource has expired") => new GoneError(message);
 export const tooManyRequestsError = (message: string = "Too many requests") => new TooManyRequestsError(message);
-export const serverError = (message: string = "Internal server error") =>
-  new AppError(message, 500, "SERVER_ERROR", false);
+export const serverError = (message: string = "Internal server error") => new AppError(message, 500, "SERVER_ERROR", false);

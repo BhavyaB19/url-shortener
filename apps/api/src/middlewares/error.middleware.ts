@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { ZodError } from "zod";
+import { TokenExpiredError, JsonWebTokenError } from "jsonwebtoken";
 import { logger } from "../lib/logger.js";
 import { AppError, NotFoundError } from "../utils/errors.js";
 
@@ -30,13 +31,30 @@ export const errorHandler = (
       error: "Validation failed",
       code: "VALIDATION_ERROR",
       details: err.issues.map((issue) => ({
-        path: issue.path.join("."),
+        field: issue.path.length > 0 ? issue.path.join(".") : "request",
         message: issue.message,
       })),
     });
   }
 
-  // 2. Custom AppErrors (operational errors)
+  // 2. JWT errors (unhandled by auth middleware, e.g. from refresh controller)
+  if (err instanceof TokenExpiredError) {
+    return res.status(401).json({
+      success: false,
+      error: "Token has expired",
+      code: "UNAUTHORIZED",
+    });
+  }
+
+  if (err instanceof JsonWebTokenError) {
+    return res.status(401).json({
+      success: false,
+      error: "Invalid token",
+      code: "UNAUTHORIZED",
+    });
+  }
+
+  // 3. Custom AppErrors (operational errors)
   if (err instanceof AppError) {
     if (!err.isOperational) {
       logger.error(err, `Non-operational error: ${err.message}`);
@@ -49,7 +67,7 @@ export const errorHandler = (
     });
   }
 
-  // 3. Unhandled bugs / system exceptions
+  // 4. Unhandled bugs / system exceptions
   logger.error(err, "Unhandled error occurred");
 
   const message =

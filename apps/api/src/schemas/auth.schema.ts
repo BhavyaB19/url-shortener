@@ -7,7 +7,7 @@ export const registerSchema = z.object({
 
 export const loginSchema = z.object({
     email: z.string().trim().email("Invalid email address"),
-    password: z.string().min(1)
+    password: z.string().min(1, "Password is required")
 })
 
 export type RegisterInput = z.infer<typeof registerSchema>

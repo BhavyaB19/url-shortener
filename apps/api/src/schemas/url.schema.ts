@@ -11,4 +11,13 @@ export const createUrlSchema = z.object({
     ),
 });
 
+export const listUrlQuerySchema = z.object({
+  page: z.coerce.number().int().positive().default(1),
+  limit: z.coerce.number().int().positive().max(50).default(10)
+})
+
+export const updateUrlSchema = z.object({
+  expiresAt: z.string().datetime().nullable().optional()
+})
+
 export type CreateUrlInput = z.infer<typeof createUrlSchema>;
