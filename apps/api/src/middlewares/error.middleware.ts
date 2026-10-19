@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { ZodError } from "zod";
-import { TokenExpiredError, JsonWebTokenError } from "jsonwebtoken";
+import jwt from "jsonwebtoken";
 import { logger } from "../lib/logger.js";
 import { AppError, NotFoundError } from "../utils/errors.js";
 
@@ -38,7 +38,7 @@ export const errorHandler = (
   }
 
   // 2. JWT errors (unhandled by auth middleware, e.g. from refresh controller)
-  if (err instanceof TokenExpiredError) {
+  if (err instanceof jwt.TokenExpiredError) {
     return res.status(401).json({
       success: false,
       error: "Token has expired",
@@ -46,7 +46,7 @@ export const errorHandler = (
     });
   }
 
-  if (err instanceof JsonWebTokenError) {
+  if (err instanceof jwt.JsonWebTokenError) {
     return res.status(401).json({
       success: false,
       error: "Invalid token",

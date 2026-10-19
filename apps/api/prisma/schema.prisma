@@ -28,11 +28,13 @@ model Url {
   originalURL String   @db.Text
   userId      String?
   owner       User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  customAlias String?  @unique
   expiresAt   DateTime?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   @@index([userId, createdAt(sort: Desc)])
+  @@index([expiresAt])
 }
 
 model RefreshToken {

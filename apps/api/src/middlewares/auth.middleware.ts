@@ -1,5 +1,5 @@
 import { NextFunction, Response, Request } from "express";
-import { TokenExpiredError, JsonWebTokenError } from "jsonwebtoken";
+import jwt from "jsonwebtoken";
 import { UnauthorizedError } from "../utils/errors.js";
 import { verifyAccessToken } from "../utils/jwt.js";
 
@@ -21,7 +21,7 @@ export const authenticate = (req: Request, res: Response, next: NextFunction): v
             email: decodedToken.email
         }
     } catch (error) {
-        if (error instanceof TokenExpiredError) {
+        if (error instanceof jwt.TokenExpiredError) {
             throw new UnauthorizedError("Auth token has expired")
         }
         throw new UnauthorizedError("Auth token is invalid")
@@ -46,7 +46,7 @@ export const optionalAuthenticate = (req: Request, res: Response, next: NextFunc
             userId: decodedToken.userId,
             email: decodedToken.email
         }
-    } catch (error) {
+    } catch {
         return next()
     }
 

@@ -4,8 +4,13 @@ import { BadRequestError, NotFoundError, GoneError } from "../utils/errors.js";
 import { Request, Response } from "express";
 
 export const createUrlController = async (req: Request, res: Response) => {
-    const { originalUrl } = createUrlSchema.parse(req.body);
-    const result = await createShortUrl({originalUrl, userId: req.user?.userId});
+    const { originalUrl, alias, expiresAt } = createUrlSchema.parse(req.body);
+    const result = await createShortUrl({
+        originalUrl,
+        userId: req.user?.userId,
+        alias,
+        expiresAt,
+    });
     const baseUrl = (process.env.BASE_URL || 'http://localhost:3001').replace(/\/+$/, '');
     const shortUrl = `${baseUrl}/${result.shortCode}`;
     return res.status(201).json({
@@ -13,7 +18,8 @@ export const createUrlController = async (req: Request, res: Response) => {
         shortCode: result.shortCode,
         shortUrl: shortUrl,
         originalUrl: result.originalUrl,
-        createdAt: result.createdAt
+        createdAt: result.createdAt,
+        expiresAt: result.expiresAt,
     });
 };
 
@@ -68,7 +74,7 @@ export const deleteUrl = async (req: Request, res: Response) => {
 export const updateUrl = async (req: Request, res: Response) => {
     const { expiresAt } = updateUrlSchema.parse(req.body);
     const updatedUrl = await updateUserUrl(req.user!.userId, req.params.id as string, {
-        expiresAt: expiresAt ? new Date(expiresAt) : null,
+        expiresAt: expiresAt !== undefined ? (expiresAt ? new Date(expiresAt) : null) : undefined,
     });
 
     return res.status(200).json({

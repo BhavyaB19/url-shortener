@@ -1,6 +1,7 @@
 import { prisma } from "../lib/prisma.js";
 import { customAlphabet } from "nanoid";
-import { ForbiddenError, NotFoundError } from "../utils/errors.js";
+import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from "../utils/errors.js";
+import { isReservedAlias } from "../utils/reservedAliases.js";
 
 const base58Alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 const generateShortCode = customAlphabet(base58Alphabet, 7);
@@ -8,32 +9,100 @@ const generateShortCode = customAlphabet(base58Alphabet, 7);
 interface CreateUrlOptions {
   originalUrl: string;
   userId?: string;
+  alias?: string;
+  expiresAt?: string;
 }
 
+export const createShortUrl = async (
+  options: CreateUrlOptions
+): Promise<{
+  shortCode: string;
+  originalUrl: string;
+  createdAt: Date;
+  expiresAt?: Date | null;
+}> => {
+  const { originalUrl, userId, alias, expiresAt } = options;
 
-export const createShortUrl = async (options: CreateUrlOptions): Promise<{shortCode: string, originalUrl: string, createdAt: Date}> => {
-    const { originalUrl, userId } = options;
+  const parsedExpiresAt = expiresAt ? new Date(expiresAt) : null;
+  if (parsedExpiresAt && parsedExpiresAt.getTime() <= Date.now()) {
+    throw new BadRequestError("Expiration date must be in the future");
+  }
 
-    for(let i = 0; i < 3; i++) {
-        const shortCode = generateShortCode();
-        const exists = await prisma.url.findUnique({
-            where: { shortCode }
-        });
-        if(!exists) {
-            const createdUrl = await prisma.url.create({
-                data: {
-                    shortCode,
-                    originalURL: originalUrl,
-                    userId: userId ?? null,
-                    createdAt: new Date(),
-                    updatedAt: new Date()
-                }
-            });
-            return { shortCode, originalUrl, createdAt: createdUrl.createdAt };
-        }
+  // Handle custom alias
+  if (alias) {
+    if (isReservedAlias(alias)) {
+      throw new BadRequestError("This alias is reserved and cannot be used");
     }
 
-    throw new Error("Failed to create short URL");
+    const existing = await prisma.url.findFirst({
+      where: {
+        OR: [{ shortCode: alias }, { customAlias: alias }],
+      },
+    });
+
+    if (existing) {
+      throw new ConflictError("Custom alias is already in use");
+    }
+
+    try {
+      const createdUrl = await prisma.url.create({
+        data: {
+          shortCode: alias,
+          customAlias: alias,
+          originalURL: originalUrl,
+          userId: userId ?? null,
+          expiresAt: parsedExpiresAt,
+        },
+      });
+
+      return {
+        shortCode: createdUrl.shortCode,
+        originalUrl: createdUrl.originalURL,
+        createdAt: createdUrl.createdAt,
+        expiresAt: createdUrl.expiresAt,
+      };
+    } catch (error: unknown) {
+      if ((error as { code?: string })?.code === "P2002") {
+        throw new ConflictError("Custom alias is already in use");
+      }
+      throw error;
+    }
+  }
+
+  // Handle generated short code (with retry on collision)
+  for (let i = 0; i < 3; i++) {
+    const shortCode = generateShortCode();
+    const exists = await prisma.url.findUnique({
+      where: { shortCode },
+    });
+
+    if (!exists) {
+      try {
+        const createdUrl = await prisma.url.create({
+          data: {
+            shortCode,
+            originalURL: originalUrl,
+            userId: userId ?? null,
+            expiresAt: parsedExpiresAt,
+          },
+        });
+
+        return {
+          shortCode: createdUrl.shortCode,
+          originalUrl: createdUrl.originalURL,
+          createdAt: createdUrl.createdAt,
+          expiresAt: createdUrl.expiresAt,
+        };
+      } catch (error: unknown) {
+        if ((error as { code?: string })?.code === "P2002") {
+          continue;
+        }
+        throw error;
+      }
+    }
+  }
+
+  throw new Error("Failed to create short URL after multiple attempts");
 };
 
 export const getUrlByShortCode = async (shortCode: string) => {
@@ -92,14 +161,22 @@ export const deleteUserUrl = async (userId: string, id: string) => {
 export const updateUserUrl = async (userId: string, id: string, data: { expiresAt?: Date | null }) => {
     const url = await prisma.url.findUnique({
         where: { id }
-    })
+    });
     if(!url) throw new NotFoundError("URL not found");
     if(url.userId !== userId) throw new ForbiddenError("You do not have permission to access this URL");
 
+    if (data.expiresAt !== undefined && data.expiresAt !== null) {
+        if (data.expiresAt.getTime() <= Date.now()) {
+            throw new BadRequestError("Expiration date must be in the future");
+        }
+    }
+
     const updatedUrl = await prisma.url.update({
         where: { id },
-        data
+        data: {
+            ...(data.expiresAt !== undefined && { expiresAt: data.expiresAt }),
+        }
     });
 
     return updatedUrl;
-}
+};
