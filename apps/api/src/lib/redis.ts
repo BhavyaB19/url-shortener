@@ -4,8 +4,12 @@ import { logger } from "./logger.js";
 const redisUrl = process.env.REDIS_URL || "redis://localhost:6379";
 
 const createRedisClient = () => {
+  // Fail fast when Redis is unavailable so the cache can fail open to Postgres.
+  // BullMQ needs maxRetriesPerRequest: null, so it should get its own client later.
   const client = new Redis(redisUrl, {
-    maxRetriesPerRequest: null,
+    connectTimeout: 5000,
+    maxRetriesPerRequest: 1,
+    enableOfflineQueue: false,
     enableReadyCheck: false,
     retryStrategy(times) {
       return Math.min(times * 100, 3000);

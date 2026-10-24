@@ -1,6 +1,7 @@
 import { createShortUrl, getUrlByShortCode, listUserUrls, getUserUrlDetails, deleteUserUrl, updateUserUrl } from "../services/url.service.js";
 import { createUrlSchema, updateUrlSchema, listUrlQuerySchema} from "../schemas/url.schema.js";
 import { BadRequestError, NotFoundError, GoneError } from "../utils/errors.js";
+import { buildUrlCacheKey, cacheDel, cacheGet, cacheSet, getUrlCacheTtl, type CachedUrl } from "../lib/cache.js";
 import { Request, Response } from "express";
 
 export const createUrlController = async (req: Request, res: Response) => {
@@ -30,6 +31,19 @@ export const redirectController = async (req: Request, res: Response) => {
         throw new BadRequestError("Short code is required");
     }
 
+    const cacheKey = buildUrlCacheKey(shortCode);
+    const cached = await cacheGet<CachedUrl>(cacheKey);
+
+    if (cached) {
+        if (cached.expiresAt && new Date(cached.expiresAt) < new Date()) {
+            await cacheDel(cacheKey);
+            throw new GoneError("Short URL has expired");
+        }
+
+        res.setHeader("X-Cache", "HIT");
+        return res.redirect(302, cached.originalUrl);
+    }
+
     const url = await getUrlByShortCode(shortCode);
 
     if (!url) {
@@ -40,6 +54,14 @@ export const redirectController = async (req: Request, res: Response) => {
         throw new GoneError("Short URL has expired");
     }
 
+    // Fire-and-forget: don't make the redirect wait on the cache write
+    void cacheSet<CachedUrl>(
+        cacheKey,
+        { originalUrl: url.originalURL, expiresAt: url.expiresAt?.toISOString() ?? null },
+        getUrlCacheTtl(url.expiresAt),
+    );
+
+    res.setHeader("X-Cache", "MISS");
     return res.redirect(302, url.originalURL);
 };
 

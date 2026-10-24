@@ -1,4 +1,5 @@
 import { prisma } from "../lib/prisma.js";
+import { buildUrlCacheKey, cacheDel } from "../lib/cache.js";
 import { customAlphabet } from "nanoid";
 import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from "../utils/errors.js";
 import { isReservedAlias } from "../utils/reservedAliases.js";
@@ -154,6 +155,7 @@ export const deleteUserUrl = async (userId: string, id: string) => {
     await prisma.url.delete({
         where: { id }
     });
+    await cacheDel(buildUrlCacheKey(url.shortCode));
 
     return { deleted: true };
 };
@@ -177,6 +179,10 @@ export const updateUserUrl = async (userId: string, id: string, data: { expiresA
             ...(data.expiresAt !== undefined && { expiresAt: data.expiresAt }),
         }
     });
+
+    if (data.expiresAt !== undefined) {
+        await cacheDel(buildUrlCacheKey(url.shortCode));
+    }
 
     return updatedUrl;
 };
