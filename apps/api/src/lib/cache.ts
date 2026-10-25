@@ -1,7 +1,6 @@
-import { redis } from "./redis.js";
+import { redis, withTimeout } from "./redis.js";
 import { logger } from "./logger.js";
 
-const CACHE_TIMEOUT_MS = 250;
 const DEFAULT_URL_TTL_SECONDS = 3600;
 
 export interface CachedUrl {
@@ -16,15 +15,6 @@ export const getUrlCacheTtl = (expiresAt: Date | null): number => {
   if (!expiresAt) return DEFAULT_URL_TTL_SECONDS;
   const secondsUntilExpiry = Math.floor((expiresAt.getTime() - Date.now()) / 1000);
   return Math.min(DEFAULT_URL_TTL_SECONDS, Math.max(1, secondsUntilExpiry));
-};
-
-// Reject if Redis doesn't answer in time so a slow/dead Redis never blocks a request
-const withTimeout = async <T>(promise: Promise<T>): Promise<T> => {
-  let timer: NodeJS.Timeout;
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error(`Redis timed out after ${CACHE_TIMEOUT_MS}ms`)), CACHE_TIMEOUT_MS);
-  });
-  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 };
 
 export const cacheGet = async <T>(key: string): Promise<T | null> => {

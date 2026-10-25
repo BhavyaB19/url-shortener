@@ -2,12 +2,15 @@ import express from "express";
 import { register, login, refresh, logout, getMe } from "../controllers/auth.controller.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { authenticate } from "../middlewares/auth.middleware.js";
+import { createRateLimiter } from "../middlewares/rateLimit.middleware.js";
 
 const router = express.Router();
 
-router.post('/register', asyncHandler(register));
-router.post('/login', asyncHandler(login));
-router.post('/refresh', asyncHandler(refresh));
+const authLimiter = createRateLimiter({ prefix: "rl:auth", limit: 5, windowSeconds: 60 });
+
+router.post('/register', authLimiter, asyncHandler(register));
+router.post('/login', authLimiter, asyncHandler(login));
+router.post('/refresh', authLimiter, asyncHandler(refresh));
 router.post('/logout', asyncHandler(logout));
 router.get('/me', authenticate, asyncHandler(getMe));
 

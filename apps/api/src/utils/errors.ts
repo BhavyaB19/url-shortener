@@ -55,8 +55,10 @@ export class GoneError extends AppError {
 }
 
 export class TooManyRequestsError extends AppError {
-  constructor(message: string = "Too many requests", code: string = "TOO_MANY_REQUESTS") {
+  public retryAfter: number;
+  constructor(message: string = "Too many requests", code: string = "TOO_MANY_REQUESTS", retryAfter: number = 60) {
     super(message, 429, code, true);
+    this.retryAfter = retryAfter;
   }
 }
 

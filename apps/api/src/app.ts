@@ -13,6 +13,10 @@ import { errorHandler, notFoundHandler } from "./middlewares/error.middleware.js
 export const createApp = () => {
   const app = express();
 
+  // Number of reverse proxies in front of the API (0 when exposed directly).
+  // Only trust X-Forwarded-For when a proxy sets it, otherwise clients could spoof their IP and dodge rate limits.
+  app.set("trust proxy", Number(process.env.TRUST_PROXY) || 0);
+
   app.use(helmet());
   app.use(cors({ origin: process.env.CORS_ORIGIN, credentials: true }));
   app.use(pinoHttp({ logger }));

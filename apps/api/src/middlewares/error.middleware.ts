@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import { ZodError } from "zod";
 import jwt from "jsonwebtoken";
 import { logger } from "../lib/logger.js";
-import { AppError, NotFoundError } from "../utils/errors.js";
+import { AppError, NotFoundError, TooManyRequestsError } from "../utils/errors.js";
 
 /**
  * 404 handler for routes that do not match any defined route.
@@ -56,6 +56,9 @@ export const errorHandler = (
 
   // 3. Custom AppErrors (operational errors)
   if (err instanceof AppError) {
+    if (err instanceof TooManyRequestsError) {
+      res.setHeader("Retry-After", String(err.retryAfter));
+    }
     if (!err.isOperational) {
       logger.error(err, `Non-operational error: ${err.message}`);
     }
