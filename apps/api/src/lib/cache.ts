@@ -4,6 +4,7 @@ import { logger } from "./logger.js";
 const DEFAULT_URL_TTL_SECONDS = 3600;
 
 export interface CachedUrl {
+  id: string;
   originalUrl: string;
   expiresAt: string | null;
 }

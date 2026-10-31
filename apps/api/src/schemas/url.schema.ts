@@ -34,6 +34,10 @@ export const listUrlQuerySchema = z.object({
   limit: z.coerce.number().int().positive().max(50).default(10)
 })
 
+export const analyticsQuerySchema = z.object({
+  days: z.coerce.number().int().min(1).max(90).default(7)
+})
+
 export const updateUrlSchema = z.object({
   expiresAt: z.string().datetime().nullable().optional()
 })

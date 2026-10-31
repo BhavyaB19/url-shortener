@@ -2,6 +2,9 @@ import { createShortUrl, getUrlByShortCode, listUserUrls, getUserUrlDetails, del
 import { createUrlSchema, updateUrlSchema, listUrlQuerySchema} from "../schemas/url.schema.js";
 import { BadRequestError, NotFoundError, GoneError } from "../utils/errors.js";
 import { buildUrlCacheKey, cacheDel, cacheGet, cacheSet, getUrlCacheTtl, type CachedUrl } from "../lib/cache.js";
+import { enqueueClick } from "../queues/click.queue.js";
+import { hashIp } from "../utils/security.js";
+import { logger } from "../lib/logger.js";
 import { Request, Response } from "express";
 
 export const createUrlController = async (req: Request, res: Response) => {
@@ -34,14 +37,16 @@ export const redirectController = async (req: Request, res: Response) => {
     const cacheKey = buildUrlCacheKey(shortCode);
     const cached = await cacheGet<CachedUrl>(cacheKey);
 
-    if (cached) {
+    if (cached?.id) {
         if (cached.expiresAt && new Date(cached.expiresAt) < new Date()) {
             await cacheDel(cacheKey);
             throw new GoneError("Short URL has expired");
         }
 
         res.setHeader("X-Cache", "HIT");
-        return res.redirect(302, cached.originalUrl);
+        res.redirect(302, cached.originalUrl);
+        trackClick(req, cached.id);
+        return;
     }
 
     const url = await getUrlByShortCode(shortCode);
@@ -57,12 +62,28 @@ export const redirectController = async (req: Request, res: Response) => {
     // Fire-and-forget: don't make the redirect wait on the cache write
     void cacheSet<CachedUrl>(
         cacheKey,
-        { originalUrl: url.originalURL, expiresAt: url.expiresAt?.toISOString() ?? null },
+        { id: url.id, originalUrl: url.originalURL, expiresAt: url.expiresAt?.toISOString() ?? null },
         getUrlCacheTtl(url.expiresAt),
     );
 
     res.setHeader("X-Cache", "MISS");
-    return res.redirect(302, url.originalURL);
+    res.redirect(302, url.originalURL);
+    trackClick(req, url.id);
+};
+
+// Fire-and-forget: runs after the redirect is sent, and analytics failures never reach the user
+const trackClick = (req: Request, urlId: string) => {
+    try {
+        void enqueueClick({
+            urlId,
+            clickedAt: new Date().toISOString(),
+            referrer: req.get("referer") ?? null,
+            userAgent: req.get("user-agent") ?? null,
+            ipHash: req.ip ? hashIp(req.ip) : null,
+        });
+    } catch (error) {
+        logger.warn({ err: error, urlId }, "Failed to track click");
+    }
 };
 
 export const listUrls = async (req: Request, res: Response) => {

@@ -17,4 +17,12 @@ export const generateOpaqueToken = (): string => {
 
 export const hashToken = (token: string): string => {
   return crypto.createHash("sha256").update(token).digest("hex");
+};
+
+// Keyed hash: a plain SHA-256 of an IP can be reversed by hashing all ~4B IPv4 addresses.
+// Same IP + same secret = same hash, so unique visitors can still be counted.
+export const hashIp = (ip: string): string => {
+  const secret = process.env.IP_HASH_SECRET;
+  if (!secret) throw new Error("IP_HASH_SECRET is not set");
+  return crypto.createHmac("sha256", secret).update(ip).digest("hex");
 };

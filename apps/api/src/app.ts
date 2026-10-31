@@ -8,6 +8,7 @@ import urlRoutes from "./routes/url.routes.js";
 import redirectRoutes from "./routes/redirect.routes.js";
 import healthRoutes from "./routes/health.routes.js";
 import authRoutes from "./routes/auth.routes.js";
+import analyticsRoutes from "./routes/analytics.routes.js";
 import { errorHandler, notFoundHandler } from "./middlewares/error.middleware.js";
 
 export const createApp = () => {
@@ -27,6 +28,7 @@ export const createApp = () => {
   app.use("/api/health", healthRoutes);
   app.use("/api/auth", authRoutes);
   app.use("/api/urls", urlRoutes);
+  app.use("/api/urls", analyticsRoutes);
   app.use("/", redirectRoutes);
 
   // 404 Handler for undefined routes
