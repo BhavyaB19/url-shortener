@@ -19,7 +19,11 @@ export const createApp = () => {
   app.set("trust proxy", Number(process.env.TRUST_PROXY) || 0);
 
   app.use(helmet());
-  app.use(cors({ origin: process.env.CORS_ORIGIN, credentials: true }));
+  app.use(cors({ 
+    origin: process.env.CORS_ORIGIN,
+    credentials: true,
+    exposedHeaders: ["X-RateLimit-Limit", "X-RateLimit-Remaining", "X-RateLimit-Reset", "Retry-After"]
+  }));
   app.use(pinoHttp({ logger }));
   app.use(express.json({ limit: "1mb" }));
   app.use(cookieParser(process.env.COOKIE_SECRET));

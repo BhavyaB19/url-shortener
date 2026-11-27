@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+/*
+ * Color tokens. Components use the Tailwind names from @theme below
+ * (bg-surface, text-muted, border-border, bg-accent, ...), never raw hex,
+ * so changing the theme later only means editing this file.
+ */
+:root {
+  color-scheme: light;
+
+  /* Neutrals: cool grey with a slight blue bias to match the accent */
+  --background: #f5f6f8;      /* page */
+  --surface: #ffffff;         /* cards, header, inputs */
+  --surface-muted: #f8f9fb;   /* table headers, subtle fills */
+  --foreground: #111827;      /* primary text */
+  --muted: #5b6472;           /* secondary text, labels */
+  --border: #e2e5ea;          /* card and divider lines */
+  --input: #c9ced6;           /* form control borders */
+
+  /* Accent: links, primary buttons, focus, charts */
+  --accent: #1f5fd1;
+  --accent-hover: #184ba6;
+  --accent-foreground: #ffffff; /* text on accent backgrounds */
+  --accent-soft: #e8effc;       /* selected / highlighted backgrounds */
+
+  /* Status: badges, alerts, form errors */
+  --success: #1a6a40;
+  --success-soft: #e6f4ec;
+  --warning: #8a5100;
+  --warning-soft: #fff4e0;
+  --danger: #b42318;
+  --danger-soft: #fdf0ef;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --background: #0f141a;
+    --surface: #161d25;
+    --surface-muted: #1c242e;
+    --foreground: #e6eaf0;
+    --muted: #9aa4b2;
+    --border: #2a3440;
+    --input: #3a4553;
+
+    /* Lighter blue on dark; dark text on it keeps buttons readable */
+    --accent: #7aa7ff;
+    --accent-hover: #9dbdff;
+    --accent-foreground: #0b1220;
+    --accent-soft: #1a2a45;
+
+    --success: #5fd197;
+    --success-soft: #12301f;
+    --warning: #f0b552;
+    --warning-soft: #33270f;
+    --danger: #ff8a80;
+    --danger-soft: #3a1714;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-input: var(--input);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--foreground);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

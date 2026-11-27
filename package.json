@@ -6,6 +6,9 @@
   "type": "module",
   "scripts": {
     "dev:api": "npm run dev --workspace=@url-shortener/api",
+    "dev:web": "npm run dev --workspace=@url-shortener/web",
+    "dev:worker": "npm run dev:worker --workspace=@url-shortener/api",
+    "dev": "npm run dev:api && npm run dev:web && npm run dev:worker",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
