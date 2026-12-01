@@ -1,4 +1,4 @@
-import { createShortUrl, getUrlByShortCode, listUserUrls, getUserUrlDetails, deleteUserUrl, updateUserUrl } from "../services/url.service.js";
+import { createShortUrl, getUrlByShortCode, listUserUrls, getUserUrlDetails, deleteUserUrl, updateUserUrl, toUrlResponse } from "../services/url.service.js";
 import { createUrlSchema, updateUrlSchema, listUrlQuerySchema} from "../schemas/url.schema.js";
 import { BadRequestError, NotFoundError, GoneError } from "../utils/errors.js";
 import { buildUrlCacheKey, cacheDel, cacheGet, cacheSet, getUrlCacheTtl, type CachedUrl } from "../lib/cache.js";
@@ -101,7 +101,7 @@ export const getUrl = async (req: Request, res: Response) => {
 
     return res.status(200).json({
         success: true,
-        url,
+        url: toUrlResponse(url),
     });
 };
 

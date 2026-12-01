@@ -15,7 +15,7 @@ export interface ShortUrl {
     shortUrl: string;
     originalUrl: string;
     customAlias: string | null;
-    expiresAt: string;   // ISO string
+    expiresAt: string | null;   // ISO string
     createdAt: string;
     clicks: number;
 }

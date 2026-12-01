@@ -1,3 +1,4 @@
+import type { Url } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
 import { buildUrlCacheKey, cacheDel } from "../lib/cache.js";
 import { customAlphabet } from "nanoid";
@@ -6,6 +7,19 @@ import { isReservedAlias } from "../utils/reservedAliases.js";
 
 const base58Alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 const generateShortCode = customAlphabet(base58Alphabet, 7);
+
+const baseUrl = () => (process.env.BASE_URL || "http://localhost:3001").replace(/\/+$/, "");
+
+export const toUrlResponse = (url: Url & { _count?: { clicks: number } }) => ({
+    id: url.id,
+    shortCode: url.shortCode,
+    shortUrl: `${baseUrl()}/${url.shortCode}`,
+    originalUrl: url.originalURL,
+    customAlias: url.customAlias,
+    expiresAt: url.expiresAt,
+    createdAt: url.createdAt,
+    clicks: url._count?.clicks ?? 0,
+});
 
 interface CreateUrlOptions {
   originalUrl: string;
@@ -119,13 +133,14 @@ export const listUserUrls = async (userId: string, page: number, limit: number) 
             where: { userId },
             skip,
             take: limit,
-            orderBy: { createdAt: 'desc' }
+            orderBy: { createdAt: 'desc' },
+            include: { _count: { select: { clicks: true } } },
         }),
         prisma.url.count({ where: { userId } })
     ]);
 
     return {
-        items,
+        items: items.map(toUrlResponse),
         pagination: {
             total,
             page,
@@ -137,7 +152,8 @@ export const listUserUrls = async (userId: string, page: number, limit: number) 
 
 export const getUserUrlDetails = async (userId: string, id: string) => {
     const url = await prisma.url.findUnique({
-        where: { id }
+        where: { id },
+        include: { _count: { select: { clicks: true } } },
     })  
     if(!url) throw new NotFoundError("URL not found");
     if(url.userId !== userId) throw new ForbiddenError("You do not have permission to access this URL");
@@ -177,12 +193,13 @@ export const updateUserUrl = async (userId: string, id: string, data: { expiresA
         where: { id },
         data: {
             ...(data.expiresAt !== undefined && { expiresAt: data.expiresAt }),
-        }
+        },
+        include: { _count: { select: { clicks: true } } },
     });
 
     if (data.expiresAt !== undefined) {
         await cacheDel(buildUrlCacheKey(url.shortCode));
     }
 
-    return updatedUrl;
+    return toUrlResponse(updatedUrl);
 };
