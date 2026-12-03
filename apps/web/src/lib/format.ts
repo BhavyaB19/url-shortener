@@ -63,3 +63,14 @@ export function getUrlStatus(expiresAt: string | null): UrlStatusBadge {
 
     return { label: "Active", tone: "active" };
 }
+
+export function formatHostname(referrer: string): string {
+    if (!referrer || referrer.toLowerCase() === "direct") {
+        return "Direct";
+    }
+    try {
+        return new URL(referrer).hostname || referrer;
+    } catch {
+        return referrer;
+    }
+}
