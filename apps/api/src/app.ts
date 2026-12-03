@@ -2,8 +2,10 @@ import cors from "cors";
 import express from "express";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
+import swaggerUi from "swagger-ui-express";
 import { pinoHttp } from "pino-http";
 import { logger } from "./lib/logger.js";
+import { openApiSpec } from "./docs/openapi.js";
 import urlRoutes from "./routes/url.routes.js";
 import redirectRoutes from "./routes/redirect.routes.js";
 import healthRoutes from "./routes/health.routes.js";
@@ -27,6 +29,20 @@ export const createApp = () => {
   app.use(pinoHttp({ logger }));
   app.use(express.json({ limit: "1mb" }));
   app.use(cookieParser(process.env.COOKIE_SECRET));
+
+  // Docs
+  app.get("/api/openapi.json", (_req, res) => {
+    res.json(openApiSpec);
+  });
+  app.use(
+    "/api/docs",
+    (_req: express.Request, res: express.Response, next: express.NextFunction) => {
+      res.removeHeader("Content-Security-Policy");
+      next();
+    },
+    swaggerUi.serve,
+    swaggerUi.setup(openApiSpec)
+  );
 
   // Routes
   app.use("/api/health", healthRoutes);
