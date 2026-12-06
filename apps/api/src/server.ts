@@ -1,4 +1,4 @@
-import 'dotenv/config'
+import { env } from "./lib/env.js";
 import { createApp } from "./app.js";
 import { logger } from "./lib/logger.js";
 import { prisma } from "./lib/prisma.js";
@@ -6,7 +6,7 @@ import { redis } from "./lib/redis.js";
 import { clickQueue } from "./queues/click.queue.js";
 
 const app = createApp();
-const PORT = process.env.PORT || 3001;
+const PORT = env.PORT;
 
 const server = app.listen(PORT, () => {
     logger.info(`Server running on port ${PORT}`);

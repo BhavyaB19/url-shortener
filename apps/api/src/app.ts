@@ -1,3 +1,4 @@
+import { env } from "./lib/env.js";
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
@@ -18,17 +19,17 @@ export const createApp = () => {
 
   // Number of reverse proxies in front of the API (0 when exposed directly).
   // Only trust X-Forwarded-For when a proxy sets it, otherwise clients could spoof their IP and dodge rate limits.
-  app.set("trust proxy", Number(process.env.TRUST_PROXY) || 0);
+  app.set("trust proxy", env.TRUST_PROXY);
 
   app.use(helmet());
   app.use(cors({ 
-    origin: process.env.CORS_ORIGIN,
+    origin: env.CORS_ORIGIN,
     credentials: true,
     exposedHeaders: ["X-RateLimit-Limit", "X-RateLimit-Remaining", "X-RateLimit-Reset", "Retry-After"]
   }));
   app.use(pinoHttp({ logger }));
   app.use(express.json({ limit: "1mb" }));
-  app.use(cookieParser(process.env.COOKIE_SECRET));
+  app.use(cookieParser(env.COOKIE_SECRET));
 
   // Docs
   app.get("/api/openapi.json", (_req, res) => {

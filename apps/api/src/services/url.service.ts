@@ -1,3 +1,4 @@
+import { env } from "../lib/env.js";
 import type { Url } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
 import { buildUrlCacheKey, cacheDel } from "../lib/cache.js";
@@ -8,7 +9,7 @@ import { isReservedAlias } from "../utils/reservedAliases.js";
 const base58Alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 const generateShortCode = customAlphabet(base58Alphabet, 7);
 
-const baseUrl = () => (process.env.BASE_URL || "http://localhost:3001").replace(/\/+$/, "");
+const baseUrl = () => env.BASE_URL;
 
 export const toUrlResponse = (url: Url & { _count?: { clicks: number } }) => ({
     id: url.id,

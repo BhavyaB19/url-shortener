@@ -1,3 +1,4 @@
+import { isProduction } from "../lib/env.js";
 import { Request, Response, NextFunction } from "express";
 import { ZodError } from "zod";
 import jwt from "jsonwebtoken";
@@ -74,7 +75,7 @@ export const errorHandler = (
   logger.error(err, "Unhandled error occurred");
 
   const message =
-    process.env.NODE_ENV === "production"
+    isProduction
       ? "Internal Server Error"
       : err instanceof Error
       ? err.message

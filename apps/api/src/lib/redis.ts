@@ -1,7 +1,8 @@
+import { env, isProduction } from "./env.js";
 import { Redis } from "ioredis";
 import { logger } from "./logger.js";
 
-const redisUrl = process.env.REDIS_URL || "redis://localhost:6379";
+const redisUrl = env.REDIS_URL;
 const REDIS_TIMEOUT_MS = 250;
 
 const createRedisClient = () => {
@@ -34,7 +35,7 @@ const globalForRedis = globalThis as unknown as {
 
 export const redis = globalForRedis.redis ?? createRedisClient();
 
-if (process.env.NODE_ENV !== "production") {
+if (!isProduction) {
   globalForRedis.redis = redis;
 }
 

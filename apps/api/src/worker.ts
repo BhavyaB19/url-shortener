@@ -1,4 +1,4 @@
-import 'dotenv/config'
+import "./lib/env.js";
 import { Worker } from "bullmq";
 import { processClickJob } from "./jobs/recordClick.job.js";
 import { processCleanupJob } from "./jobs/cleanupExpired.job.js";

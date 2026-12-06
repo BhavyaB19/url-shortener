@@ -1,6 +1,7 @@
+import { env } from "./env.js";
 import { Redis } from 'ioredis';
 
-const redisUrl = process.env.REDIS_URL || "redis://localhost:6379";
+const redisUrl = env.REDIS_URL;
 
 // Connection for Queue instances (producers)
 // Offline queue disabled so add() fails fast when Redis is down instead of piling up in memory

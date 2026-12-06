@@ -1,3 +1,4 @@
+import { env } from '../lib/env.js';
 import express from 'express'
 import { createUrlController, listUrls, getUrl, deleteUrl, updateUrl } from '../controllers/url.controller.js';
 import { optionalAuthenticate, authenticate } from '../middlewares/auth.middleware.js';
@@ -8,8 +9,8 @@ const router = express.Router();
 
 const createLimiter = createRateLimiter({
     prefix: 'rl:create',
-    limit: Number(process.env.RATE_LIMIT_CREATE_MAX) || 10,
-    windowSeconds: Number(process.env.RATE_LIMIT_CREATE_WINDOW) || 60,
+    limit: env.RATE_LIMIT_CREATE_MAX,
+    windowSeconds: env.RATE_LIMIT_CREATE_WINDOW,
 });
 const apiLimiter = createRateLimiter({ prefix: 'rl:api', limit: 30, windowSeconds: 60, keyBy: byUserOrIp });
 

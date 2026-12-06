@@ -1,3 +1,4 @@
+import { env } from "../lib/env.js";
 import { createShortUrl, getUrlByShortCode, listUserUrls, getUserUrlDetails, deleteUserUrl, updateUserUrl, toUrlResponse } from "../services/url.service.js";
 import { createUrlSchema, updateUrlSchema, listUrlQuerySchema} from "../schemas/url.schema.js";
 import { BadRequestError, NotFoundError, GoneError } from "../utils/errors.js";
@@ -15,7 +16,7 @@ export const createUrlController = async (req: Request, res: Response) => {
         alias,
         expiresAt,
     });
-    const baseUrl = (process.env.BASE_URL || 'http://localhost:3001').replace(/\/+$/, '');
+    const baseUrl = env.BASE_URL;
     const shortUrl = `${baseUrl}/${result.shortCode}`;
     return res.status(201).json({
         success: true,

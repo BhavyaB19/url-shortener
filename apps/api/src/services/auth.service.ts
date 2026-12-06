@@ -1,3 +1,4 @@
+import { env } from "../lib/env.js";
 import { prisma } from "../lib/prisma.js"
 import { LoginInput, RegisterInput } from "../schemas/auth.schema.js"
 import { ConflictError, NotFoundError, UnauthorizedError } from "../utils/errors.js"
@@ -26,7 +27,7 @@ export const register = async(input: RegisterInput) => {
     const accessToken = generateAccessToken({userId: user.id, email: user.email})
     const refreshToken = generateOpaqueToken()
     const refreshHash = hashToken(refreshToken)
-    const refreshExpiry = new Date(Date.now() + Number(process.env.REFRESH_TOKEN_EXPIRY))
+    const refreshExpiry = new Date(Date.now() + env.REFRESH_TOKEN_EXPIRY)
     await prisma.refreshToken.create({
         data: {
             tokenHash: refreshHash,
@@ -54,7 +55,7 @@ export const login = async(input: LoginInput) => {
     const refreshToken = generateOpaqueToken()
     
     const refreshHash = hashToken(refreshToken)
-    const refreshExpiry = new Date(Date.now() + Number(process.env.REFRESH_TOKEN_EXPIRY))
+    const refreshExpiry = new Date(Date.now() + env.REFRESH_TOKEN_EXPIRY)
 
     await prisma.refreshToken.create({
         data: {
@@ -98,7 +99,7 @@ export const refreshToken = async(oldRefreshToken: string) => {
     const accessToken = generateAccessToken({userId: user.id, email: user.email})
     const newRefreshToken = generateOpaqueToken()
     const newRefreshHash = hashToken(newRefreshToken)
-    const refreshExpiry = new Date(Date.now() + Number(process.env.REFRESH_TOKEN_EXPIRY))
+    const refreshExpiry = new Date(Date.now() + env.REFRESH_TOKEN_EXPIRY)
     await prisma.refreshToken.create({
         data: {
             tokenHash: newRefreshHash,

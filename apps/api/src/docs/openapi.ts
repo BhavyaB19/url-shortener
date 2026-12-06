@@ -1,3 +1,4 @@
+import { env } from "../lib/env.js";
 export const openApiSpec = {
     openapi: "3.0.3",
     info: {
@@ -8,7 +9,7 @@ export const openApiSpec = {
     },
     servers: [
         {
-            url: process.env.BASE_URL || "http://localhost:3001",
+            url: env.BASE_URL,
             description: "API server",
         },
     ],
