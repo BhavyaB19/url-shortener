@@ -2,6 +2,8 @@ import { env } from "./lib/env.js";
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
+const helmetMiddleware =
+  (helmet as unknown as { default?: typeof helmet }).default ?? helmet;
 import cookieParser from "cookie-parser";
 import swaggerUi from "swagger-ui-express";
 import { pinoHttp } from "pino-http";
@@ -21,7 +23,7 @@ export const createApp = () => {
   // Only trust X-Forwarded-For when a proxy sets it, otherwise clients could spoof their IP and dodge rate limits.
   app.set("trust proxy", env.TRUST_PROXY);
 
-  app.use(helmet());
+  app.use(helmetMiddleware());
   app.use(cors({ 
     origin: env.CORS_ORIGIN,
     credentials: true,
